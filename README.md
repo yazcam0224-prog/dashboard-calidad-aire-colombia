@@ -13,7 +13,7 @@ https://dashboard-calidad-aire-colombia-csqyvfdnlx7wzgrwyvekbk.streamlit.app/
 
 ## Captura del dashboard
 
-![Dashboard de calidad del aire en Colombia](captura_dashboard.png)
+![Dashboard de calidad del aire en Colombia](captura_dashboard.jpg)
 
 ## Principales hallazgos del análisis exploratorio
 
