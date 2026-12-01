@@ -30,6 +30,24 @@ def cargar_datos():
 
 
 df = cargar_datos()
+columnas_requeridas = [
+    "Variable",
+    "Promedio",
+    "Suma",
+    "Año",
+    "Tipo de Estación"
+]
+
+faltantes = [
+    columna for columna in columnas_requeridas
+    if columna not in df.columns
+]
+
+if faltantes:
+    st.error(
+        f"El archivo no contiene las columnas requeridas: {', '.join(faltantes)}"
+    )
+    st.stop()
 
 st.title("Calidad del aire en Colombia")
 st.subheader("Exploración interactiva de los registros de calidad del aire")
@@ -77,6 +95,12 @@ filtrado = base_variable[
 ].copy()
 if tipo_seleccionado != "Todos":
     filtrado = filtrado[filtrado["Tipo de Estación"].astype(str) == tipo_seleccionado]
+if filtrado.empty:
+    st.warning(
+        "No se encontraron registros con los filtros seleccionados. "
+        "Modifique los criterios de búsqueda."
+    )
+    st.stop()
 
 # -------------------- Exploración de datos --------------------
 st.header("1. Exploración de datos")
@@ -95,8 +119,11 @@ columnas_tabla = [
     "Nombre del Municipio", "Nombre del Departamento", "Tipo de Estación"
 ]
 columnas_tabla = [c for c in columnas_tabla if c in filtrado.columns]
-st.dataframe(filtrado[columnas_tabla], use_container_width=True, hide_index=True)
-
+st.dataframe(
+    filtrado[columnas_tabla],
+    width="stretch",
+    hide_index=True
+)
 # -------------------- Visualizaciones --------------------
 st.header("2. Visualizaciones")
 
@@ -162,6 +189,9 @@ else:
 
 # -------------------- Hallazgos --------------------
 st.header("4. Hallazgos y recomendaciones")
+
+st.subheader("Hallazgos del análisis")
+
 st.write(
     "El análisis de los promedios anuales de calidad del aire en Colombia muestra "
     "que las mediciones de PM10 presentan, en conjunto, valores promedio superiores "
@@ -169,13 +199,21 @@ st.write(
     "entre los promedios registrados de estos dos contaminantes. Además, la relación "
     "entre las columnas Promedio y Suma fue positiva en el conjunto de datos, lo que "
     "indica que los registros con mayores promedios tienden también a presentar sumas "
-    "mayores. Esta relación no significa que una variable cause la otra.\n\n"
+    "mayores. Esta relación no significa que una variable cause la otra."
+)
+
+st.write(
     "Al revisar la evolución anual de PM10, el promedio general de los registros "
     "disminuyó desde aproximadamente 42.7 en 2011 hasta 30.8 en 2024. Este comportamiento "
     "sugiere una reducción en los valores promedio observados en el conjunto analizado; "
     "sin embargo, no permite afirmar por sí solo que la calidad del aire haya mejorado "
     "en todos los municipios o estaciones, porque la cantidad y representatividad de los "
-    "registros pueden variar entre años.\n\n"
+    "registros pueden variar entre años."
+)
+
+st.subheader("Recomendaciones")
+
+st.write(
     "Se recomienda priorizar la revisión de las estaciones y los periodos que presentan "
     "promedios más altos, verificar la continuidad y representatividad de las mediciones "
     "y mantener un seguimiento periódico de PM10 y PM2.5. Para tomar decisiones locales, "
